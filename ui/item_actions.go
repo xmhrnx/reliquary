@@ -56,6 +56,8 @@ func (a *ItemActions) content() giode.Element {
 				a.s.toasts.Show(giode.ToastSuccess, "Cover updated")
 			})}))
 	}
+	rows = append(rows, listRow("item-act", "move", rowSpec{icon: "move", label: "Move",
+		detail: "To another folder or group", onClick: do(func() { a.s.mover.MoveItem(id) })}))
 	rows = append(rows, listRow("item-act", "rename", rowSpec{icon: "edit", label: "Rename", onClick: do(func() { a.s.renamer.Open(id) })}))
 	if a.s.vault.Security().ShareInViewer {
 		rows = append(rows, listRow("item-act", "share", rowSpec{icon: "share", label: "Share",

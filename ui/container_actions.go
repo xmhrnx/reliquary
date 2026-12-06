@@ -33,12 +33,19 @@ func (a *ContainerActions) Open(id string) {
 
 func (a *ContainerActions) content() giode.Element {
 	id := a.id
-	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Bottom: 12}},
+	rows := []giode.Element{
 		listRow("cont-act", "edit", rowSpec{icon: "edit", label: "Name & cover", detail: "Change its name, its cover image, or both",
 			onClick: func() { a.open = false; a.s.editor.Edit(id) }}),
+	}
+	if c, ok := a.s.vault.Container(id); ok && !c.IsGroup {
+		rows = append(rows, listRow("cont-act", "move", rowSpec{icon: "move", label: "Move", detail: "With everything inside, to another folder or group",
+			onClick: func() { a.open = false; a.s.mover.MoveFolder(id) }}))
+	}
+	rows = append(rows,
 		listRow("cont-act", "delete", rowSpec{icon: "trash", label: "Delete", detail: "With everything inside", danger: true,
 			onClick: func() { a.open = false; a.s.deleteContainer(id) }}),
 	)
+	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Bottom: 12}}, rows...)
 }
 
 // View lays out the sheet; it takes no space.

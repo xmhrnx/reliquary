@@ -53,6 +53,7 @@ type Shell struct {
 	itemActions      *ItemActions
 	containerActions *ContainerActions
 	notes            *NoteEditor
+	mover            *MoveSheet
 	renamer          *RenameDialog
 	confirm          *ConfirmDialog
 }
@@ -90,6 +91,7 @@ func NewShell(app *giode.App, v *vault.Vault, dirs platform.Dirs, storage platfo
 	s.itemActions = newItemActions(s)
 	s.containerActions = newContainerActions(s)
 	s.notes = newNoteEditor(s)
+	s.mover = newMoveSheet(s)
 	s.renamer = newRenameDialog(s)
 	s.confirm = newConfirmDialog()
 	s.stack = []page{newHomeScreen(s)}
@@ -126,7 +128,7 @@ func (s *Shell) View() giode.Element {
 	return giode.Box(giode.Styles{Width: -1, Height: -1, Background: "theme.background"},
 		body,
 		s.editor.View(), s.adder.View(), s.itemActions.View(), s.containerActions.View(),
-		s.notes.View(), s.renamer.View(), s.confirm.View(),
+		s.notes.View(), s.mover.View(), s.renamer.View(), s.confirm.View(),
 		s.toasts,
 	)
 }
