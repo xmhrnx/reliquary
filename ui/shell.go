@@ -48,6 +48,9 @@ type Shell struct {
 	progress jobProgress
 	// obscured hides the vault while the app isn't in front.
 	obscured bool
+	// captured hides the vault while the screen is recorded or
+	// mirrored, where the system can't keep the window out of it.
+	captured bool
 
 	lock             *LockScreen
 	editor           *ContainerEditor
@@ -125,7 +128,7 @@ func (s *Shell) firstRunDefaults() {
 
 // View is the whole window for the current frame.
 func (s *Shell) View() giode.Element {
-	if s.obscured {
+	if s.obscured || s.captured {
 		return privacyCover()
 	}
 	var body giode.Element
@@ -195,6 +198,12 @@ func (s *Shell) LeftScreen() {
 // notification shade, behind another window.
 func (s *Shell) FocusChanged(focused bool) {
 	s.obscured = !focused
+}
+
+// CaptureChanged hides the vault while the screen is being recorded,
+// mirrored or shared.
+func (s *Shell) CaptureChanged(captured bool) {
+	s.captured = captured
 }
 
 // SystemThemeChanged follows the platform's appearance when the theme

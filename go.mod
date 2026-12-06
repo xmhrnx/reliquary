@@ -2,7 +2,7 @@ module github.com/xmhrnx/reliquary
 
 go 1.26.6
 
-require github.com/xmhrnx/giode/v2 v2.0.5-alpha.1
+require github.com/xmhrnx/giode/v2 v2.0.5-alpha.1.0.20261206220338-79efb2892e1b
 
 require (
 	fyne.io/systray v1.12.2 // indirect
