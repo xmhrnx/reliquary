@@ -19,10 +19,10 @@ func newFab(icon, label string, onClick func()) *Fab {
 	f.press = giode.Pressable(func(st giode.PressState) giode.Element {
 		scale := float32(1)
 		if st.Pressed {
-			scale = 0.95
+			scale = 0.97
 		}
-		return giode.Row(giode.Styles{Background: "theme.primary", Color: "theme.onprimary", BorderRadius: 99,
-			Padding: giode.Inset{Top: 15, Bottom: 15, Left: 18, Right: 22}, Gap: 8, Align: giode.AlignCenter,
+		return giode.Row(giode.Styles{Background: "theme.primary", Color: "theme.onprimary", BorderRadius: 12,
+			Padding: giode.Inset{Top: 14, Bottom: 14, Left: 16, Right: 20}, Gap: 8, Align: giode.AlignCenter,
 			BoxShadow: buttonShadow, Transform: giode.Transform{Scale: scale},
 			Transition: giode.StyleTransition{Duration: 120 * time.Millisecond}},
 			glyph(f.icon, 22, "theme.onprimary"),

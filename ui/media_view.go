@@ -74,9 +74,9 @@ func (m *MediaView) View() giode.Element {
 		return centered(giode.Spinner(giode.Styles{Width: 30, Height: 30, Color: "theme.primary"}))
 	case m.item.Kind() == vault.KindAudio:
 		return giode.Stack(giode.Styles{Width: -1, Height: -1, Align: giode.AlignCenter, Justify: giode.JustifyCenter, Gap: 28, Padding: giode.UniformInset(24)},
-			giode.Box(giode.Styles{Width: 180, Height: 180, BorderRadius: 44, BackgroundGradient: giode.Linear(150, "#2A6B62", "#163B36"),
-				Align: giode.AlignCenter, Justify: giode.JustifyCenter, BoxShadow: softShadow},
-				glyph("audio", 72, onSeal)),
+			giode.Box(giode.Styles{Width: 160, Height: 160, BorderRadius: cardRadius, Background: "theme.accentSoft",
+				Align: giode.AlignCenter, Justify: giode.JustifyCenter},
+				glyph("audio", 60, "theme.accent")),
 			giode.Text(m.item.Name, styleTitle.With(giode.Styles{TextAlign: giode.TextAlignCenter, MaxLines: 2})),
 			giode.Box(giode.Styles{Width: -1, MaxWidth: 520}, m.player.Controls()),
 		)

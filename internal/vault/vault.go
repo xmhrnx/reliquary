@@ -722,6 +722,8 @@ func newID() string {
 	return hex.EncodeToString(b)
 }
 
+func randRead(b []byte) (int, error) { return rand.Read(b) }
+
 func writeFileAtomic(path string, data []byte) error {
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".tmp-*")
 	if err != nil {

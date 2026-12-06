@@ -74,12 +74,4 @@ func kindLabel(k vault.Kind) string {
 	return "File"
 }
 
-// monogram is the first letter of a name, for seals without a cover.
-func monogram(name string) string {
-	for _, r := range strings.TrimSpace(name) {
-		return strings.ToUpper(string(r))
-	}
-	return ""
-}
-
 func trimmed(s string) string { return strings.TrimSpace(s) }

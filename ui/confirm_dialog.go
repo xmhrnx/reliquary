@@ -33,7 +33,8 @@ func newConfirmDialog() *ConfirmDialog {
 	return d
 }
 
-// Ask opens the dialog; yes runs when the user confirms.
+// Ask opens the dialog; yes runs when the user confirms. The confirm
+// button is red: Ask is for what can't be undone or puts data at risk.
 func (d *ConfirmDialog) Ask(title, body, yesLabel string, yes func()) {
 	d.title, d.body, d.onYes = title, body, yes
 	d.yes.Label(yesLabel)

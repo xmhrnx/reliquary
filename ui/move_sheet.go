@@ -60,7 +60,7 @@ func (m *MoveSheet) content() giode.Element {
 // row is one destination, indented under its group; the current place
 // is shown but can't be picked.
 func (m *MoveSheet) row(d vault.Destination) giode.Element {
-	icon, ink := "folder", sealOf(d.Seal).to
+	icon, ink := "folder", sealOf(d.Seal)
 	if d.IsGroup {
 		icon = "layers"
 	}

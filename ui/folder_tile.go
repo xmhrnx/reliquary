@@ -17,15 +17,7 @@ func folderTile(s *Shell, f vault.Folder, sealIndex int) giode.Element {
 		OnLongPress(func(giode.ClickEvent) { s.containerActions.Open(id) }).
 		OnSecondaryClick(func(giode.ClickEvent) { s.containerActions.Open(id) }).
 		Content(func(st giode.PressState) giode.Element {
-			var art giode.Element
-			if f.Cover != "" {
-				art = coverArt(s, f.Cover, sealIndex, f.Name, 30)
-			} else {
-				sl := sealOf(sealIndex)
-				art = giode.Box(giode.Styles{Width: -1, Height: -1, Background: "theme.raised",
-					Align: giode.AlignCenter, Justify: giode.JustifyCenter},
-					glyph("folder", 40, sl.to))
-			}
+			art := coverArt(s, f.Cover, sealIndex, "folder", 34)
 			bg := giode.Color("transparent")
 			if st.Pressed {
 				bg = pressedTint

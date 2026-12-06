@@ -13,7 +13,7 @@ type rowSpec struct {
 // an optional detail line, and an optional chevron.
 func listRow(scope, key any, r rowSpec) giode.Element {
 	p := giode.Keyed(scope, key, func() *giode.PressableElement { return giode.Pressable(nil) })
-	ink, tint := giode.Color("theme.primary"), giode.Color("theme.brassSoft")
+	ink, tint := giode.Color("theme.primary"), giode.Color("theme.primarySoft")
 	if r.danger {
 		ink, tint = "theme.danger", "theme.dangerSoft"
 	}
@@ -32,7 +32,7 @@ func listRow(scope, key any, r rowSpec) giode.Element {
 				text = append(text, giode.Text(r.detail, styleCaption.With(giode.Styles{MaxLines: 2, TextOverflow: giode.TextOverflowEllipsis})))
 			}
 			kids := []giode.Element{
-				giode.Box(giode.Styles{Width: 38, Height: 38, BorderRadius: 12, Background: tint, Align: giode.AlignCenter, Justify: giode.JustifyCenter},
+				giode.Box(giode.Styles{Width: 36, Height: 36, BorderRadius: 8, Background: tint, Align: giode.AlignCenter, Justify: giode.JustifyCenter},
 					glyph(r.icon, 20, string(ink))),
 				giode.Stack(giode.Styles{FlexGrow: 1, Gap: 2}, text...),
 			}

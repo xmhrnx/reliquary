@@ -45,7 +45,9 @@ type Shell struct {
 	lockOnLeave atomic.Bool
 
 	stack    []page
-	progress importProgress
+	progress jobProgress
+	// obscured hides the vault while the app isn't in front.
+	obscured bool
 
 	lock             *LockScreen
 	editor           *ContainerEditor
@@ -53,14 +55,19 @@ type Shell struct {
 	itemActions      *ItemActions
 	containerActions *ContainerActions
 	notes            *NoteEditor
+	backup           *BackupSheet
+	restore          *RestoreSheet
 	mover            *MoveSheet
 	renamer          *RenameDialog
 	confirm          *ConfirmDialog
 }
 
-// importProgress is what the import banner shows.
-type importProgress struct {
-	active      bool
+// jobProgress is what the progress banner shows for an import, an
+// export or a restore.
+type jobProgress struct {
+	active bool
+	// label is the verb shown: "Encrypting", "Exporting".
+	label       string
 	done, total int
 }
 
@@ -91,6 +98,8 @@ func NewShell(app *giode.App, v *vault.Vault, dirs platform.Dirs, storage platfo
 	s.itemActions = newItemActions(s)
 	s.containerActions = newContainerActions(s)
 	s.notes = newNoteEditor(s)
+	s.backup = newBackupSheet(s)
+	s.restore = newRestoreSheet(s)
 	s.mover = newMoveSheet(s)
 	s.renamer = newRenameDialog(s)
 	s.confirm = newConfirmDialog()
@@ -116,6 +125,9 @@ func (s *Shell) firstRunDefaults() {
 
 // View is the whole window for the current frame.
 func (s *Shell) View() giode.Element {
+	if s.obscured {
+		return privacyCover()
+	}
 	var body giode.Element
 	if s.locked {
 		body = s.lock.View()
@@ -128,7 +140,7 @@ func (s *Shell) View() giode.Element {
 	return giode.Box(giode.Styles{Width: -1, Height: -1, Background: "theme.background"},
 		body,
 		s.editor.View(), s.adder.View(), s.itemActions.View(), s.containerActions.View(),
-		s.notes.View(), s.mover.View(), s.renamer.View(), s.confirm.View(),
+		s.notes.View(), s.mover.View(), s.backup.View(), s.restore.View(), s.renamer.View(), s.confirm.View(),
 		s.toasts,
 	)
 }
@@ -171,10 +183,18 @@ func (s *Shell) afterDelete() {
 // on Android: it locks when the user really left, not when a system
 // sheet came up over the app.
 func (s *Shell) LeftScreen() {
+	s.app.Post(func() { s.obscured = true })
 	if s.systemSheets.Load() > 0 || !s.lockOnLeave.Load() {
 		return
 	}
 	s.app.Post(s.lockNow)
+}
+
+// FocusChanged hides the vault behind a plain cover whenever the app
+// isn't the window in front: in the app switcher, under the
+// notification shade, behind another window.
+func (s *Shell) FocusChanged(focused bool) {
+	s.obscured = !focused
 }
 
 // SystemThemeChanged follows the platform's appearance when the theme

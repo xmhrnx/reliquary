@@ -37,6 +37,8 @@ func (a *ContainerActions) content() giode.Element {
 		listRow("cont-act", "edit", rowSpec{icon: "edit", label: "Name & cover", detail: "Change its name, its cover image, or both",
 			onClick: func() { a.open = false; a.s.editor.Edit(id) }}),
 	}
+	rows = append(rows, listRow("cont-act", "save", rowSpec{icon: "import", label: "Save to device",
+		detail: "Everything inside as a zip, unencrypted", onClick: func() { a.open = false; a.s.extractContainer(id) }}))
 	if c, ok := a.s.vault.Container(id); ok && !c.IsGroup {
 		rows = append(rows, listRow("cont-act", "move", rowSpec{icon: "move", label: "Move", detail: "With everything inside, to another folder or group",
 			onClick: func() { a.open = false; a.s.mover.MoveFolder(id) }}))

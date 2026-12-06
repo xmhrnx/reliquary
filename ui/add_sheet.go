@@ -40,9 +40,9 @@ func (a *AddSheet) content() giode.Element {
 			onClick: run(func(p string) { a.s.editor.NewFolder(p) })}),
 		listRow("add", "media", rowSpec{icon: "image", label: "Photos & videos", detail: "Kept at full quality, as the originals",
 			onClick: run(a.s.importMedia)}),
-		listRow("add", "files", rowSpec{icon: "import", label: "Files", detail: "Documents, audio, archives — anything",
+		listRow("add", "files", rowSpec{icon: "import", label: "Files", detail: "Documents, audio, archives, anything",
 			onClick: run(a.s.importFiles)}),
-		listRow("add", "note", rowSpec{icon: "note", label: "Note", detail: "Write something to keep",
+		listRow("add", "note", rowSpec{icon: "note", label: "Note", detail: "Plain text, encrypted like everything else",
 			onClick: run(func(p string) { a.s.notes.New(p) })}),
 	)
 }

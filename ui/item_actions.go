@@ -46,6 +46,8 @@ func (a *ItemActions) content() giode.Element {
 		listRow("item-act", "open", rowSpec{icon: "external", label: "Open in another app",
 			detail: "Hands it a temporary copy; it stays in the vault", onClick: do(func() { a.s.openElsewhere(id) })}),
 	}
+	rows = append(rows, listRow("item-act", "save", rowSpec{icon: "import", label: "Save to device",
+		detail: "The original file, outside the vault", onClick: do(func() { a.s.extractItem(id) })}))
 	if it.Preview != "" {
 		rows = append(rows, listRow("item-act", "cover", rowSpec{icon: "cover", label: "Use as cover",
 			detail: "For the folder or group it's in", onClick: do(func() {

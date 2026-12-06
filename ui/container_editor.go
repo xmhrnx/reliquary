@@ -161,9 +161,9 @@ func (e *ContainerEditor) content() giode.Element {
 	case e.coverSet && e.coverImg != nil:
 		art = giode.Image(e.coverImg, giode.Styles{Width: -1, Height: -1, Fit: giode.FitCover})
 	case e.coverSet:
-		art = coverArt(e.s, "", e.seal, e.name.Text(), 56)
+		art = coverArt(e.s, "", e.seal, e.icon(), 44)
 	default:
-		art = coverArt(e.s, e.oldCover, e.seal, e.name.Text(), 56)
+		art = coverArt(e.s, e.oldCover, e.seal, e.icon(), 44)
 	}
 	buttons := []giode.Element{e.choose}
 	if e.hasCover() {
@@ -182,6 +182,14 @@ func (e *ContainerEditor) content() giode.Element {
 		e.name,
 		giode.Text(hint, styleCaption),
 	)
+}
+
+// icon is the mark shown for a container without a cover.
+func (e *ContainerEditor) icon() string {
+	if c, ok := e.s.vault.Container(e.target); e.mode == newGroup || (e.mode == editContainer && ok && c.IsGroup) {
+		return "layers"
+	}
+	return "folder"
 }
 
 // View lays out the sheet; it takes no space.

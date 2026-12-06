@@ -27,7 +27,7 @@ func newFileView(s *Shell, it vault.Item, note string) *FileView {
 func (f *FileView) View() giode.Element {
 	kind := f.item.Kind()
 	kids := []giode.Element{
-		giode.Box(giode.Styles{Width: 112, Height: 112, BorderRadius: 32, Background: "theme.brassSoft",
+		giode.Box(giode.Styles{Width: 112, Height: 112, BorderRadius: 20, Background: "theme.primarySoft",
 			Align: giode.AlignCenter, Justify: giode.JustifyCenter},
 			glyph(kindGlyph(kind), 52, "theme.primary")),
 		giode.Text(f.item.Name, styleTitle.With(giode.Styles{TextAlign: giode.TextAlignCenter, MaxLines: 3})),

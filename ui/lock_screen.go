@@ -16,7 +16,7 @@ type LockScreen struct {
 
 func newLockScreen(s *Shell) *LockScreen {
 	l := &LockScreen{s: s, armed: true}
-	l.button = giode.Button("Unlock", primaryButton().With(giode.Styles{Padding: giode.SymmetricInset(28, 16), BorderRadius: 99})).
+	l.button = giode.Button("Unlock", primaryButton().With(giode.Styles{Padding: giode.SymmetricInset(28, 15)})).
 		Icon(glyph("fingerprint", 22, "theme.onprimary")).OnClick(s.unlock)
 	return l
 }
@@ -28,14 +28,13 @@ func (l *LockScreen) View() giode.Element {
 		giode.AfterLayout(l.s.unlock)
 	}
 	l.button.Loading(l.s.authBusy)
-	status := giode.Text("Sealed. Only you can open it.", styleBody.With(giode.Styles{Color: "theme.muted", TextAlign: giode.TextAlignCenter}))
+	status := giode.Text("Locked", styleBody.With(giode.Styles{Color: "theme.muted", TextAlign: giode.TextAlignCenter}))
 	if l.s.authError != "" {
 		status = giode.Text(l.s.authError, styleBody.With(giode.Styles{Color: "theme.danger", TextAlign: giode.TextAlignCenter, MaxWidth: 300}))
 	}
 	return giode.Stack(giode.Styles{Width: -1, Height: -1, Align: giode.AlignCenter, Justify: giode.JustifyCenter, Gap: 18,
-		BackgroundGradient: giode.Linear(180, "theme.background", giode.Mix("theme.primary", "theme.background", 0.10)),
-		Padding:            giode.UniformInset(32)},
-		giode.Image(art.Crest(), giode.Styles{Width: 132, Height: 132, Fit: giode.FitContain}),
+		Padding: giode.UniformInset(32)},
+		giode.Image(art.Crest(), giode.Styles{Width: 72, Height: 93, Fit: giode.FitContain}),
 		giode.Text("Reliquary", styleDisplay.With(giode.Styles{TextAlign: giode.TextAlignCenter})),
 		status,
 		giode.Box(giode.Styles{Height: 18}),

@@ -67,7 +67,7 @@ func (c *ContainerScreen) content() giode.Element {
 	kids := []giode.Element{importBanner(c.s.progress)}
 	if self.Cover != "" {
 		kids = append(kids, giode.Box(giode.Styles{Width: -1, Height: 150, BorderRadius: cardRadius, Overflow: giode.OverflowHidden,
-			Margin: giode.Inset{Bottom: 6}}, coverArt(c.s, self.Cover, self.Seal, self.Name, 48)))
+			Margin: giode.Inset{Bottom: 6}}, coverArt(c.s, self.Cover, self.Seal, "layers", 40)))
 	}
 	if len(folders) == 0 && len(items) == 0 {
 		kids = append(kids, emptyState("folder-plus", "Nothing here yet", "Tap Add to make a folder, or keep photos, videos, files and notes here."))

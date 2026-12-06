@@ -29,8 +29,8 @@ func (h *HomeScreen) View() giode.Element {
 		giode.Stack(giode.Styles{Width: -1, Height: -1},
 			giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Gap: 12, Wrap: giode.WrapNoWrap,
 				Padding: giode.Inset{Top: 16, Left: pagePad, Right: 10, Bottom: 4}},
-				giode.Image(art.Crest(), giode.Styles{Width: 34, Height: 34, Fit: giode.FitContain}),
-				giode.Text("Reliquary", styleDisplay.With(giode.Styles{FontSize: 26, FlexGrow: 1})),
+				giode.Image(art.Crest(), giode.Styles{Width: 22, Height: 28, Fit: giode.FitContain}),
+				giode.Text("Reliquary", styleDisplay.With(giode.Styles{FontSize: 22, FlexGrow: 1})),
 				h.settings,
 			),
 			giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, h.scroll),
@@ -52,13 +52,13 @@ func (h *HomeScreen) content() giode.Element {
 		importBanner(h.s.progress),
 	}
 	if len(groups) == 0 {
-		kids = append(kids, emptyState("layers", "Start a group", "Groups hold anything you want to keep: photos, videos, documents, notes. Make folders inside them."))
+		kids = append(kids, emptyState("layers", "No groups yet", "A group holds photos, videos, documents and notes, in folders if you like."))
 	} else {
 		cards := make([]giode.Element, len(groups))
 		for i, g := range groups {
 			cards[i] = groupCard(h.s, g)
 		}
-		kids = append(kids, giode.Grid(giode.Styles{Width: -1, GridColumns: "repeat(auto-fill, minmax(150, 1fr))", Gap: 14}, cards...))
+		kids = append(kids, giode.Grid(giode.Styles{Width: -1, GridColumns: "repeat(auto-fill, minmax(150, 1fr))", Gap: 12}, cards...))
 	}
 	kids = append(kids, giode.Box(giode.Styles{Height: 110}))
 	return giode.Stack(giode.Styles{Width: -1, MaxWidth: maxContent, Padding: giode.Inset{Left: pagePad, Right: pagePad, Top: 2}}, kids...)

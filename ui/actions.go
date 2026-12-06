@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/system/files"
@@ -36,7 +37,7 @@ func (s *Shell) importMedia(parent string) {
 
 func (s *Shell) importFrom(parent string, pick func(context.Context) ([]giode.PickedFile, error)) {
 	if s.progress.active {
-		s.toasts.Show(giode.ToastInfo, "Still sealing the last batch")
+		s.toasts.Show(giode.ToastInfo, "Still adding the last batch")
 		return
 	}
 	s.systemSheets.Add(1)
@@ -50,7 +51,7 @@ func (s *Shell) importFrom(parent string, pick func(context.Context) ([]giode.Pi
 		if len(picked) == 0 {
 			return
 		}
-		s.app.Post(func() { s.progress = importProgress{active: true, total: len(picked)} })
+		s.app.Post(func() { s.progress = jobProgress{active: true, label: "Encrypting", total: len(picked)} })
 		var failed []string
 		for i, f := range picked {
 			if err := s.sealPicked(parent, f); err != nil {
@@ -60,14 +61,14 @@ func (s *Shell) importFrom(parent string, pick func(context.Context) ([]giode.Pi
 			s.app.Post(func() { s.progress.done = done })
 		}
 		s.app.Post(func() {
-			s.progress = importProgress{}
+			s.progress = jobProgress{}
 			switch {
 			case len(failed) > 0:
 				s.toasts.Show(giode.ToastError, "Couldn't keep "+strings.Join(failed, ", "))
 			case len(picked) == 1:
-				s.toasts.Show(giode.ToastSuccess, "Sealed in the vault")
+				s.toasts.Show(giode.ToastSuccess, "Added to the vault")
 			default:
-				s.toasts.Show(giode.ToastSuccess, fmt.Sprintf("%d things sealed in the vault", len(picked)))
+				s.toasts.Show(giode.ToastSuccess, fmt.Sprintf("%d items added to the vault", len(picked)))
 			}
 		})
 	}()
@@ -95,6 +96,91 @@ func (s *Shell) sealPicked(parent string, f giode.PickedFile) error {
 	return err
 }
 
+// leaving runs fn after the device lock passes when the settings ask
+// for it before anything leaves Reliquary: sharing, saving to the
+// device, exports and backups.
+func (s *Shell) leaving(reason string, fn func()) {
+	if s.vault.Security().ShareNeedsAuth {
+		s.guarded(reason, fn)
+		return
+	}
+	fn()
+}
+
+// saveOut asks where to save a file with the system's save dialog and
+// writes it there, showing progress. A failed write removes nothing
+// from the vault.
+func (s *Shell) saveOut(name, label, done string, write func(io.Writer, vault.Progress) error) {
+	if s.progress.active {
+		s.toasts.Show(giode.ToastInfo, "Wait for the current job to finish")
+		return
+	}
+	s.systemSheets.Add(1)
+	go func() {
+		w, err := files.Save(context.Background(), s.app, name)
+		s.app.Post(func() { s.systemSheets.Add(-1) })
+		if err != nil {
+			s.app.Post(func() { s.fail("Couldn't save: ", err) })
+			return
+		}
+		s.app.Post(func() { s.progress = jobProgress{active: true, label: label} })
+		err = write(w, func(d, t int) { s.app.Post(func() { s.progress.done, s.progress.total = d, t }) })
+		if cerr := w.Close(); err == nil {
+			err = cerr
+		}
+		s.app.Post(func() {
+			s.progress = jobProgress{}
+			if err != nil {
+				s.fail("Couldn't save: ", err)
+				return
+			}
+			s.toasts.Show(giode.ToastSuccess, done)
+		})
+	}()
+}
+
+// extractItem saves an item's original file to the device.
+func (s *Shell) extractItem(id string) {
+	it, ok := s.vault.Item(id)
+	if !ok {
+		return
+	}
+	s.leaving("Confirm it's you to save this outside Reliquary", func() {
+		s.saveOut(vault.SafeFileName(it.Name), "Saving", "Saved to your device", func(w io.Writer, _ vault.Progress) error {
+			return s.vault.ExtractItem(id, w)
+		})
+	})
+}
+
+// extractContainer saves a group or folder, with everything in it, as a
+// zip archive. The archive isn't encrypted.
+func (s *Shell) extractContainer(id string) {
+	c, ok := s.vault.Container(id)
+	if !ok {
+		return
+	}
+	s.leaving("Confirm it's you to save this outside Reliquary", func() {
+		s.saveOut(vault.SafeFileName(vault.DisplayName(c))+".zip", "Exporting", "Saved to your device", func(w io.Writer, p vault.Progress) error {
+			return s.vault.ExtractZip(id, w, p)
+		})
+	})
+}
+
+// exportEverything saves the whole vault as a plain zip archive, after
+// warning that it won't be encrypted.
+func (s *Shell) exportEverything() {
+	s.confirm.Ask("Export everything unencrypted?",
+		"Every file in the vault goes into one zip anyone can open. For moving to another device or a backup, use a protected backup instead.",
+		"Export", func() {
+			s.leaving("Confirm it's you to export the whole vault", func() {
+				name := "Reliquary export " + time.Now().Format("2006-01-02") + ".zip"
+				s.saveOut(name, "Exporting", "Everything saved to your device", func(w io.Writer, p vault.Progress) error {
+					return s.vault.ExtractZip("", w, p)
+				})
+			})
+		})
+}
+
 // shareItem sends an item out through the system share sheet, behind
 // the device lock when the settings ask for it.
 func (s *Shell) shareItem(id string) {
@@ -104,11 +190,7 @@ func (s *Shell) shareItem(id string) {
 			return share.Share(context.Background(), s.app, share.File{Path: path, MIME: it.MIME, Title: it.Name})
 		}, "Couldn't share: ")
 	}
-	if s.vault.Security().ShareNeedsAuth {
-		s.guarded("Confirm it's you to send this out of Reliquary", send)
-		return
-	}
-	send()
+	s.leaving("Confirm it's you to send this out of Reliquary", send)
 }
 
 // openElsewhere hands a temporary decrypted copy to the app the system

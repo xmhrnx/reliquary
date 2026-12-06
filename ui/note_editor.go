@@ -26,7 +26,7 @@ func newNoteEditor(s *Shell) *NoteEditor {
 	field := giode.Styles{BorderRadius: 14, Background: "theme.background", Padding: giode.SymmetricInset(16, 14), FontSize: 16}
 	n.title = giode.Input.Text("Title", field)
 	n.body = giode.Input.Text("Write anything…", field.With(giode.Styles{FontSize: 15})).Lines(8, 16)
-	n.save = giode.Button("Seal note", primaryButton().With(giode.Styles{Width: -1})).OnClick(n.commit)
+	n.save = giode.Button("Save note", primaryButton().With(giode.Styles{Width: -1})).OnClick(n.commit)
 	n.sheet = giode.Sheet(&n.open, func() giode.Element {
 		n.save.Disabled(strings.TrimSpace(n.body.Text()) == "" && strings.TrimSpace(n.title.Text()) == "")
 		return giode.Stack(giode.Styles{Gap: 12, Width: -1, Padding: giode.Inset{Top: 4, Bottom: 8}}, n.title, n.body)

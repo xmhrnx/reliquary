@@ -40,14 +40,11 @@ func itemArt(s *Shell, it vault.Item, kind vault.Kind) giode.Element {
 		return giode.Image(img, giode.Styles{Width: -1, Height: -1, Fit: giode.FitCover})
 	}
 	tint, ink := giode.Color("theme.raised"), giode.Color("theme.muted")
-	switch kind {
-	case vault.KindVideo, vault.KindAudio:
-		tint, ink = "theme.verdigrisSoft", "theme.accent"
-	case vault.KindText, vault.KindPDF:
-		tint, ink = "theme.brassSoft", "theme.primary"
+	if kind == vault.KindVideo || kind == vault.KindAudio {
+		ink = "theme.accent"
 	}
 	ext := strings.ToUpper(strings.TrimPrefix(filepath.Ext(it.Name), "."))
-	kids := []giode.Element{glyph(kindGlyph(kind), 34, string(ink))}
+	kids := []giode.Element{glyph(kindGlyph(kind), 30, string(ink))}
 	if ext != "" && len(ext) <= 5 {
 		kids = append(kids, giode.Text(ext, giode.Styles{FontSize: 10.5, FontWeight: giode.FontWeightSemiBold, Color: ink, LetterSpacing: 1}))
 	}

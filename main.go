@@ -40,6 +40,7 @@ func main() {
 		Orientation:         giode.OrientationPortrait,
 		OnBackground:        func() { shell.LeftScreen() },
 		OnSystemThemeChange: func(dark bool) { shell.SystemThemeChanged(dark) },
+		OnFocusChange:       func(focused bool) { shell.FocusChanged(focused) },
 	})
 	if shell, err = ui.NewShell(app, v, dirs, storage); err != nil {
 		log.Fatal(err)
