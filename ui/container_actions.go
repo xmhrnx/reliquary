@@ -47,7 +47,7 @@ func (a *ContainerActions) content() giode.Element {
 		listRow("cont-act", "delete", rowSpec{icon: "trash", label: "Delete", detail: "With everything inside", danger: true,
 			onClick: func() { a.open = false; a.s.deleteContainer(id) }}),
 	)
-	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Bottom: 12}}, rows...)
+	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Top: ringRoom, Bottom: 12, Left: ringRoom, Right: ringRoom}}, rows...)
 }
 
 // View lays out the sheet; it takes no space.

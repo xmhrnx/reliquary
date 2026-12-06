@@ -5,8 +5,9 @@ import (
 	"github.com/xmhrnx/reliquary/internal/vault"
 )
 
-// folderTile is a folder in a container's grid: its cover, or a folder
-// mark in the group's color, with its name and contents below.
+// folderTile is a folder in a container's grid: a compact card with
+// its cover, or a folder mark in the group's color, beside its name and
+// contents.
 func folderTile(s *Shell, f vault.Folder, sealIndex int) giode.Element {
 	name := vault.DisplayName(vault.Container{Name: f.Name})
 	counts := countsLabel(s.vault.CountsOf(f.ID))
@@ -17,15 +18,15 @@ func folderTile(s *Shell, f vault.Folder, sealIndex int) giode.Element {
 		OnLongPress(func(giode.ClickEvent) { s.containerActions.Open(id) }).
 		OnSecondaryClick(func(giode.ClickEvent) { s.containerActions.Open(id) }).
 		Content(func(st giode.PressState) giode.Element {
-			art := coverArt(s, f.Cover, sealIndex, "folder", 34)
-			bg := giode.Color("transparent")
-			if st.Pressed {
-				bg = pressedTint
+			bg, border := giode.Color("theme.surface"), hairline
+			if st.Pressed || st.Hovered {
+				bg, border = pressedTint, "theme.border"
 			}
-			return giode.Stack(giode.Styles{Width: -1, Gap: 8, Background: bg, BorderRadius: tileRadius + 4, Padding: giode.UniformInset(4)},
-				giode.Box(giode.Styles{Width: -1, AspectRatio: 1, BorderRadius: tileRadius, Overflow: giode.OverflowHidden,
-					BorderWidth: 1, BorderColor: hairline}, art),
-				giode.Stack(giode.Styles{Gap: 1, Width: -1, Padding: giode.SymmetricInset(2, 0)},
+			return giode.Row(giode.Styles{Width: -1, Gap: 12, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap,
+				Background: bg, BorderRadius: cardRadius, BorderWidth: 1, BorderColor: border, Padding: giode.UniformInset(10)},
+				giode.Box(giode.Styles{Width: 44, Height: 44, BorderRadius: tileRadius, Overflow: giode.OverflowHidden},
+					coverArt(s, f.Cover, sealIndex, "folder", 24)),
+				giode.Stack(giode.Styles{Gap: 2, FlexGrow: 1},
 					giode.Text(name, styleLabel.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})),
 					giode.Text(counts, styleCaption.With(giode.Styles{MaxLines: 1})),
 				),

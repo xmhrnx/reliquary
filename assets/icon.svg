@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <rect width="1024" height="1024" fill="#14181B"/>
-  <g transform="translate(512 528) scale(0.72) translate(-512 -512)">
-  <path d="M300 840 L300 470 C300 330 420 240 512 196 C604 240 724 330 724 470 L724 840" fill="none" stroke="#C2A878" stroke-width="56" stroke-linejoin="round"/>
-  <path d="M260 840 L764 840" stroke="#C2A878" stroke-width="56" stroke-linecap="round"/>
-  <circle cx="512" cy="530" r="62" fill="#C2A878"/>
-  <path d="M484 560 L540 560 L560 700 L464 700 Z" fill="#C2A878" stroke="#C2A878" stroke-width="10" stroke-linejoin="round"/>
-</g>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.45" y2="1">
+      <stop offset="0" stop-color="#0B1E4F"/><stop offset="0.5" stop-color="#1D4ED8"/><stop offset="1" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(512 517) scale(0.86) translate(-512 -512)">
+    <path d="M490 196 Q512 186 534 196 L748 282 Q772 292 772 318 L772 500 C772 662 668 784 528 834 Q512 840 496 834 C356 784 252 662 252 500 L252 318 Q252 292 276 282 Z M512 402 a66 66 0 1 1 -0.1 0 Z M482 500 L542 500 L562 640 L462 640 Z" fill="#F8FBFF" fill-rule="evenodd"/>
+  </g>
 </svg>

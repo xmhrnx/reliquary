@@ -54,7 +54,7 @@ func newContainerEditor(s *Shell) *ContainerEditor {
 	e.save = giode.Button("Save", primaryButton().With(giode.Styles{Width: -1})).OnClick(e.commit)
 	e.sheet = giode.Sheet(&e.open, e.content, giode.Styles{Background: "theme.surface"}).
 		Footer(func() giode.Element {
-			return giode.Box(giode.Styles{Width: -1, Padding: giode.Inset{Top: 8, Bottom: 12}}, e.save)
+			return giode.Box(giode.Styles{Width: -1, Padding: giode.Inset{Top: 8, Bottom: 12, Left: ringRoom, Right: ringRoom}}, e.save)
 		}).
 		Adaptive(true)
 	return e
@@ -176,7 +176,7 @@ func (e *ContainerEditor) content() giode.Element {
 	if !valid {
 		hint = "Give it a name, a cover image, or both."
 	}
-	return giode.Stack(giode.Styles{Gap: 14, Width: -1, Padding: giode.Inset{Top: 4, Bottom: 8}},
+	return giode.Stack(giode.Styles{Gap: 14, Width: -1, Padding: giode.Inset{Top: 4, Bottom: 8, Left: ringRoom, Right: ringRoom}},
 		giode.Box(giode.Styles{Width: -1, Height: 170, BorderRadius: cardRadius, Overflow: giode.OverflowHidden}, art),
 		giode.Row(giode.Styles{Gap: 10}, buttons...),
 		e.name,

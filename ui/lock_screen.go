@@ -34,7 +34,7 @@ func (l *LockScreen) View() giode.Element {
 	}
 	return giode.Stack(giode.Styles{Width: -1, Height: -1, Align: giode.AlignCenter, Justify: giode.JustifyCenter, Gap: 18,
 		Padding: giode.UniformInset(32)},
-		giode.Image(art.Crest(), giode.Styles{Width: 72, Height: 93, Fit: giode.FitContain}),
+		giode.Image(art.Mark(), giode.Styles{Width: 72, Height: 90, Fit: giode.FitContain}),
 		giode.Text("Reliquary", styleDisplay.With(giode.Styles{TextAlign: giode.TextAlignCenter})),
 		status,
 		giode.Box(giode.Styles{Height: 18}),

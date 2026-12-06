@@ -6,7 +6,7 @@ import (
 	"github.com/xmhrnx/giode/v2"
 )
 
-// Fab is the floating brass button that adds things, pinned to the
+// Fab is the floating blue button that adds things, pinned to the
 // bottom corner of a screen.
 type Fab struct {
 	press *giode.PressableElement
@@ -21,7 +21,7 @@ func newFab(icon, label string, onClick func()) *Fab {
 		if st.Pressed {
 			scale = 0.97
 		}
-		return giode.Row(giode.Styles{Background: "theme.primary", Color: "theme.onprimary", BorderRadius: 12,
+		return giode.Row(giode.Styles{Background: "theme.primary", Color: "theme.onprimary", BorderRadius: 18,
 			Padding: giode.Inset{Top: 14, Bottom: 14, Left: 16, Right: 20}, Gap: 8, Align: giode.AlignCenter,
 			BoxShadow: buttonShadow, Transform: giode.Transform{Scale: scale},
 			Transition: giode.StyleTransition{Duration: 120 * time.Millisecond}},

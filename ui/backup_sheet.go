@@ -29,7 +29,7 @@ func newBackupSheet(s *Shell) *BackupSheet {
 	b.create = giode.Button("Create backup", primaryButton().With(giode.Styles{Width: -1})).OnClick(b.commit)
 	b.sheet = giode.Sheet(&b.open, b.content, giode.Styles{Background: "theme.surface"}).Title("Protected backup").
 		Footer(func() giode.Element {
-			return giode.Box(giode.Styles{Width: -1, Padding: giode.Inset{Top: 8, Bottom: 12}}, b.create)
+			return giode.Box(giode.Styles{Width: -1, Padding: giode.Inset{Top: 8, Bottom: 12, Left: ringRoom, Right: ringRoom}}, b.create)
 		}).
 		Adaptive(true)
 	return b
@@ -78,7 +78,7 @@ func (b *BackupSheet) content() giode.Element {
 	if problem != "" && b.password.Text() != "" {
 		hint = giode.Text(problem, styleCaption.With(giode.Styles{Color: "theme.warning"}))
 	}
-	return giode.Stack(giode.Styles{Gap: 12, Width: -1, Padding: giode.Inset{Top: 4, Bottom: 8}},
+	return giode.Stack(giode.Styles{Gap: 12, Width: -1, Padding: giode.Inset{Top: 4, Bottom: 8, Left: ringRoom, Right: ringRoom}},
 		giode.Text("Everything in the vault, in one file encrypted with this password. Restore it here or on another device.",
 			styleBody.With(giode.Styles{Color: "theme.muted"})),
 		b.password, b.repeat, hint,

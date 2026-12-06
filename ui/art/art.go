@@ -1,4 +1,4 @@
-// Package art holds the app's artwork: the crest from its icon.
+// Package art holds the app's artwork: the shield mark from its icon.
 package art
 
 import (
@@ -9,22 +9,22 @@ import (
 	"sync"
 )
 
-//go:embed crest.png
-var crestPNG []byte
+//go:embed mark.png
+var markPNG []byte
 
 var (
-	crestOnce sync.Once
-	crest     image.Image
+	markOnce sync.Once
+	mark     image.Image
 )
 
-// Crest is the reliquary mark, transparent around it.
-func Crest() image.Image {
-	crestOnce.Do(func() {
-		img, err := png.Decode(bytes.NewReader(crestPNG))
+// Mark is the shield with its keyhole, transparent around it.
+func Mark() image.Image {
+	markOnce.Do(func() {
+		img, err := png.Decode(bytes.NewReader(markPNG))
 		if err != nil {
 			img = image.NewNRGBA(image.Rect(0, 0, 1, 1))
 		}
-		crest = img
+		mark = img
 	})
-	return crest
+	return mark
 }

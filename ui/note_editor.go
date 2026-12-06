@@ -29,10 +29,10 @@ func newNoteEditor(s *Shell) *NoteEditor {
 	n.save = giode.Button("Save note", primaryButton().With(giode.Styles{Width: -1})).OnClick(n.commit)
 	n.sheet = giode.Sheet(&n.open, func() giode.Element {
 		n.save.Disabled(strings.TrimSpace(n.body.Text()) == "" && strings.TrimSpace(n.title.Text()) == "")
-		return giode.Stack(giode.Styles{Gap: 12, Width: -1, Padding: giode.Inset{Top: 4, Bottom: 8}}, n.title, n.body)
+		return giode.Stack(giode.Styles{Gap: 12, Width: -1, Padding: giode.Inset{Top: 4, Bottom: 8, Left: ringRoom, Right: ringRoom}}, n.title, n.body)
 	}, giode.Styles{Background: "theme.surface"}).
 		Footer(func() giode.Element {
-			return giode.Box(giode.Styles{Width: -1, Padding: giode.Inset{Top: 8, Bottom: 12}}, n.save)
+			return giode.Box(giode.Styles{Width: -1, Padding: giode.Inset{Top: 8, Bottom: 12, Left: ringRoom, Right: ringRoom}}, n.save)
 		}).
 		Detents(giode.DetentLarge).Adaptive(true)
 	return n

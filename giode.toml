@@ -4,8 +4,8 @@ id = "app.reliquary.vault"
 version = "0.1.0"
 build = 1
 icon = "assets/icon.png"
-splash_color = "#0F1214"
-splash_color_light = "#F2F1EE"
+splash_color = "#0B1220"
+splash_color_light = "#F4F7FB"
 package = "."
 platforms = ["android", "ios"]
 publisher = ""
@@ -15,7 +15,7 @@ website = ""
 [android]
 min_sdk = 28
 icon_foreground = "assets/android-foreground.png"
-icon_background = "#14181B"
+icon_background = "#1D4ED8"
 
 [ios]
 min_os = 15

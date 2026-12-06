@@ -6,40 +6,40 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
-// The palettes: graphite and warm grey, with one flat accent of muted
-// brass and a quiet grey-green for media.
+// The palettes: deep navy and cool slate, with an electric blue accent
+// and cyan for media.
 var (
 	darkPalette = giode.Palette{
-		Primary: "#C2A878", OnPrimary: "#15130E", Secondary: "#8E979D",
-		Background: "#0F1214", Surface: "#161A1E", Border: "#2B3137",
-		Text: "#E4E6E3", Muted: "#8E979D", Accent: "#8FA8A0",
-		Success: "#8DB596", Warning: "#D0A85C", Danger: "#D9776C", Info: "#8EA6C2",
+		Primary: "#4C8DFF", OnPrimary: "#FFFFFF", Secondary: "#8A9BB8",
+		Background: "#0B1220", Surface: "#111A2C", Border: "#22304A",
+		Text: "#E6EDF7", Muted: "#8A9BB8", Accent: "#22D3EE",
+		Success: "#34D399", Warning: "#FBBF24", Danger: "#F87171", Info: "#60A5FA",
 		Custom: map[string]giode.Color{
-			"raised": "#1D2227", "sunken": "#0A0C0E",
-			"primarySoft": "#26231C", "accentSoft": "#1C2523", "dangerSoft": "#2E1E1C",
+			"raised": "#18233A", "sunken": "#070C16",
+			"primarySoft": "#15274A", "accentSoft": "#0F2A36", "dangerSoft": "#3A1A22",
 		},
 	}
 	lightPalette = giode.Palette{
-		Primary: "#7A6233", OnPrimary: "#FFFFFF", Secondary: "#5E656B",
-		Background: "#F2F1EE", Surface: "#FBFAF8", Border: "#D3D0C8",
-		Text: "#1A1D20", Muted: "#5E656B", Accent: "#46635B",
-		Success: "#3F6B4B", Warning: "#8A6414", Danger: "#9E3B31", Info: "#3E5878",
+		Primary: "#2563EB", OnPrimary: "#FFFFFF", Secondary: "#526079",
+		Background: "#F4F7FB", Surface: "#FFFFFF", Border: "#D6DEEA",
+		Text: "#0F172A", Muted: "#526079", Accent: "#0891B2",
+		Success: "#059669", Warning: "#B45309", Danger: "#DC2626", Info: "#2563EB",
 		Custom: map[string]giode.Color{
-			"raised": "#E8E6E1", "sunken": "#E4E2DC",
-			"primarySoft": "#ECE5D6", "accentSoft": "#DFE7E3", "dangerSoft": "#F1DEDA",
+			"raised": "#EAF0F8", "sunken": "#E2E8F2",
+			"primarySoft": "#DCE8FD", "accentSoft": "#D5F1F7", "dangerSoft": "#FDE2E2",
 		},
 	}
 )
 
-// seals are the muted colors that tell groups apart: a small mark on a
+// seals are the cool colors that tell groups apart: a small mark on a
 // group without a cover, never a fill.
 var seals = []string{
-	"#6B7C8C", // slate
-	"#7A8F7E", // sage
-	"#9A7B66", // clay
-	"#85748C", // heather
-	"#6A8794", // steel
-	"#8A8662", // olive
+	"#3B82F6", // blue
+	"#06B6D4", // cyan
+	"#6366F1", // indigo
+	"#14B8A6", // teal
+	"#8B5CF6", // violet
+	"#0EA5E9", // sky
 }
 
 func sealOf(i int) string {
@@ -82,14 +82,18 @@ func applyTheme(pref string, systemDark bool) {
 // Shared sizes, in dp.
 const (
 	pagePad    = 20
-	cardRadius = 12
-	tileRadius = 10
+	cardRadius = 16
+	tileRadius = 12
 	maxContent = 760
+	// ringRoom pads a sheet's content so the focus ring drawn outside its
+	// controls (the first one is focused as the sheet opens) isn't cut
+	// off by the sheet's edge.
+	ringRoom = 4
 )
 
 // Shared text styles.
 var (
-	styleDisplay = giode.Styles{FontSize: 26, FontWeight: giode.FontWeightSemiBold, Color: "theme.text"}
+	styleDisplay = giode.Styles{FontSize: 26, FontWeight: giode.FontWeightBold, Color: "theme.text"}
 	styleTitle   = giode.Styles{FontSize: 20, FontWeight: giode.FontWeightSemiBold, Color: "theme.text"}
 	styleBody    = giode.Styles{FontSize: 15, Color: "theme.text", LineHeight: 22}
 	styleLabel   = giode.Styles{FontSize: 14, FontWeight: giode.FontWeightMedium, Color: "theme.text"}
@@ -102,18 +106,18 @@ var (
 var (
 	hairline     = giode.Mix("theme.text", "theme.surface", 0.08)
 	pressedTint  = giode.Mix("theme.text", "theme.surface", 0.06)
-	buttonShadow = giode.BoxShadow{Y: 4, Blur: 12, Color: "#00000040"}
+	buttonShadow = giode.BoxShadow{Y: 6, Blur: 18, Color: "#1D4ED855"}
 )
 
-// primaryButton styles a filled brass button.
+// primaryButton styles a filled blue button.
 func primaryButton() giode.Styles {
-	return giode.Styles{Background: "theme.primary", Color: "theme.onprimary", BorderRadius: 10,
+	return giode.Styles{Background: "theme.primary", Color: "theme.onprimary", BorderRadius: 14,
 		Padding: giode.SymmetricInset(20, 14), FontSize: 15, FontWeight: giode.FontWeightSemiBold}
 }
 
 // quietButton styles a button on a raised tint.
 func quietButton() giode.Styles {
-	return giode.Styles{Background: "theme.raised", Color: "theme.text", BorderRadius: 10,
+	return giode.Styles{Background: "theme.raised", Color: "theme.text", BorderRadius: 14,
 		Padding: giode.SymmetricInset(18, 13), FontSize: 15, FontWeight: giode.FontWeightMedium}
 }
 

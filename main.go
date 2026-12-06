@@ -39,6 +39,7 @@ func main() {
 		Icon:                icon,
 		Orientation:         giode.OrientationPortrait,
 		OnBackground:        func() { shell.LeftScreen() },
+		OnForeground:        func() { shell.ReturnedToScreen() },
 		OnSystemThemeChange: func(dark bool) { shell.SystemThemeChanged(dark) },
 		OnFocusChange:       func(focused bool) { shell.FocusChanged(focused) },
 		OnCaptureChange:     func(captured bool) { shell.CaptureChanged(captured) },

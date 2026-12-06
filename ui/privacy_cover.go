@@ -9,5 +9,5 @@ import (
 // so the app switcher and anyone looking see only the mark.
 func privacyCover() giode.Element {
 	return centered(giode.Box(giode.Styles{Width: -1, Height: -1, Background: "theme.background", Align: giode.AlignCenter, Justify: giode.JustifyCenter},
-		giode.Image(art.Crest(), giode.Styles{Width: 56, Height: 72, Fit: giode.FitContain})))
+		giode.Image(art.Mark(), giode.Styles{Width: 64, Height: 80, Fit: giode.FitContain})))
 }

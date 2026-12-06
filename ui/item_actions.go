@@ -66,7 +66,7 @@ func (a *ItemActions) content() giode.Element {
 			detail: "Sends a copy out of Reliquary", onClick: do(func() { a.s.shareItem(id) })}))
 	}
 	rows = append(rows, listRow("item-act", "delete", rowSpec{icon: "trash", label: "Delete", danger: true, onClick: do(func() { a.s.deleteItem(id) })}))
-	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Bottom: 12}}, rows...)
+	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Top: ringRoom, Bottom: 12, Left: ringRoom, Right: ringRoom}}, rows...)
 }
 
 // View lays out the sheet; it takes no space.

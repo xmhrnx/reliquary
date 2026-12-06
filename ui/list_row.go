@@ -6,7 +6,9 @@ import "github.com/xmhrnx/giode/v2"
 type rowSpec struct {
 	icon, label, detail string
 	danger, chevron     bool
-	onClick             func()
+	// selected marks the current choice with a check.
+	selected bool
+	onClick  func()
 }
 
 // listRow is a tappable row: an icon in a tinted square, a label with
@@ -35,6 +37,9 @@ func listRow(scope, key any, r rowSpec) giode.Element {
 				giode.Box(giode.Styles{Width: 36, Height: 36, BorderRadius: 8, Background: tint, Align: giode.AlignCenter, Justify: giode.JustifyCenter},
 					glyph(r.icon, 20, string(ink))),
 				giode.Stack(giode.Styles{FlexGrow: 1, Gap: 2}, text...),
+			}
+			if r.selected {
+				kids = append(kids, glyph("check", 20, "theme.primary"))
 			}
 			if r.chevron {
 				kids = append(kids, glyph("chevron", 18, "theme.muted"))

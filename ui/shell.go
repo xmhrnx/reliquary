@@ -63,6 +63,7 @@ type Shell struct {
 	mover            *MoveSheet
 	renamer          *RenameDialog
 	confirm          *ConfirmDialog
+	sorter           *SortSheet
 }
 
 // jobProgress is what the progress banner shows for an import, an
@@ -106,6 +107,7 @@ func NewShell(app *giode.App, v *vault.Vault, dirs platform.Dirs, storage platfo
 	s.mover = newMoveSheet(s)
 	s.renamer = newRenameDialog(s)
 	s.confirm = newConfirmDialog()
+	s.sorter = newSortSheet(s)
 	s.stack = []page{newHomeScreen(s)}
 	if err := dirs.ClearOpen(); err != nil {
 		s.toasts.Show(giode.ToastWarning, "Couldn't clear old temporary copies: "+err.Error())
@@ -143,7 +145,7 @@ func (s *Shell) View() giode.Element {
 	return giode.Box(giode.Styles{Width: -1, Height: -1, Background: "theme.background"},
 		body,
 		s.editor.View(), s.adder.View(), s.itemActions.View(), s.containerActions.View(),
-		s.notes.View(), s.mover.View(), s.backup.View(), s.restore.View(), s.renamer.View(), s.confirm.View(),
+		s.notes.View(), s.mover.View(), s.backup.View(), s.restore.View(), s.renamer.View(), s.confirm.View(), s.sorter.View(),
 		s.toasts,
 	)
 }
@@ -191,6 +193,14 @@ func (s *Shell) LeftScreen() {
 		return
 	}
 	s.app.Post(s.lockNow)
+}
+
+// ReturnedToScreen is called from Config.OnForeground, off the UI
+// goroutine on Android: it takes the cover LeftScreen put up away, since
+// the window's focus doesn't always change and FocusChanged may not
+// follow.
+func (s *Shell) ReturnedToScreen() {
+	s.app.Post(func() { s.obscured = false })
 }
 
 // FocusChanged hides the vault behind a plain cover whenever the app

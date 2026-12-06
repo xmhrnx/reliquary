@@ -54,7 +54,7 @@ func (m *MoveSheet) content() giode.Element {
 		}
 		rows = append(rows, m.row(d))
 	}
-	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Bottom: 12}}, rows...)
+	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Top: ringRoom, Bottom: 12, Left: ringRoom, Right: ringRoom}}, rows...)
 }
 
 // row is one destination, indented under its group; the current place

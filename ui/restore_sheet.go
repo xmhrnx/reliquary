@@ -25,7 +25,7 @@ func newRestoreSheet(s *Shell) *RestoreSheet {
 	r.choose = giode.Button("Choose backup file", primaryButton().With(giode.Styles{Width: -1})).OnClick(r.commit)
 	r.sheet = giode.Sheet(&r.open, r.content, giode.Styles{Background: "theme.surface"}).Title("Restore a backup").
 		Footer(func() giode.Element {
-			return giode.Box(giode.Styles{Width: -1, Padding: giode.Inset{Top: 8, Bottom: 12}}, r.choose)
+			return giode.Box(giode.Styles{Width: -1, Padding: giode.Inset{Top: 8, Bottom: 12, Left: ringRoom, Right: ringRoom}}, r.choose)
 		}).
 		Adaptive(true)
 	return r
@@ -71,7 +71,7 @@ func (r *RestoreSheet) commit() {
 
 func (r *RestoreSheet) content() giode.Element {
 	r.choose.Disabled(r.password.Text() == "")
-	return giode.Stack(giode.Styles{Gap: 12, Width: -1, Padding: giode.Inset{Top: 4, Bottom: 8}},
+	return giode.Stack(giode.Styles{Gap: 12, Width: -1, Padding: giode.Inset{Top: 4, Bottom: 8, Left: ringRoom, Right: ringRoom}},
 		giode.Text("What's in the backup is added alongside what's already here; nothing is replaced.",
 			styleBody.With(giode.Styles{Color: "theme.muted"})),
 		r.password,

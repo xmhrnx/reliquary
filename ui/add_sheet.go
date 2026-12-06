@@ -35,7 +35,7 @@ func (a *AddSheet) content() giode.Element {
 			fn(a.parent)
 		}
 	}
-	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Bottom: 12}},
+	return giode.Stack(giode.Styles{Gap: 2, Width: -1, Padding: giode.Inset{Top: ringRoom, Bottom: 12, Left: ringRoom, Right: ringRoom}},
 		listRow("add", "folder", rowSpec{icon: "folder-plus", label: "Folder", detail: "With a name, a cover image, or both",
 			onClick: run(func(p string) { a.s.editor.NewFolder(p) })}),
 		listRow("add", "media", rowSpec{icon: "image", label: "Photos & videos", detail: "Kept at full quality, as the originals",
