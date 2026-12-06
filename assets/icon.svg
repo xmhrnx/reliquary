@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="512" cy="330" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3D2A4B"/>
+      <stop offset="0.6" stop-color="#1D1424"/>
+      <stop offset="1" stop-color="#0E0A12"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(512 548) scale(0.86) translate(-512 -520)">
+<defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6DA9C"/>
+      <stop offset="0.45" stop-color="#D3A453"/>
+      <stop offset="1" stop-color="#8C6226"/>
+    </linearGradient>
+    <linearGradient id="brassEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF0C8"/>
+      <stop offset="1" stop-color="#9C7232"/>
+    </linearGradient>
+    <linearGradient id="niche" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B1D35"/>
+      <stop offset="1" stop-color="#140E19"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="560" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6FD3C0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#6FD3C0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B7F2E5"/>
+      <stop offset="0.5" stop-color="#4FB09E"/>
+      <stop offset="1" stop-color="#1D564E"/>
+    </linearGradient>
+  </defs>
+  <!-- plinth -->
+  <rect x="246" y="796" width="532" height="58" rx="20" fill="url(#brass)"/>
+  <rect x="246" y="796" width="532" height="10" rx="5" fill="#FFF0C8" opacity="0.5"/>
+  <!-- arch -->
+  <path d="M282 800 L282 470 C282 320 420 232 512 186 C604 232 742 320 742 470 L742 800 Z" fill="url(#brass)"/>
+  <path d="M282 800 L282 470 C282 320 420 232 512 186 C604 232 742 320 742 470 L742 800" fill="none" stroke="url(#brassEdge)" stroke-width="6" opacity="0.55"/>
+  <!-- finial -->
+  <circle cx="512" cy="176" r="22" fill="url(#brass)"/>
+  <!-- niche -->
+  <path d="M350 790 L350 500 C350 388 448 318 512 286 C576 318 674 388 674 500 L674 790 Z" fill="url(#niche)"/>
+  <path d="M350 790 L350 500 C350 388 448 318 512 286 C576 318 674 388 674 500 L674 790" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="8"/>
+  <!-- glow and gem -->
+  <circle cx="512" cy="560" r="170" fill="url(#glow)"/>
+  <path d="M424 524 L468 462 L556 462 L600 524 L512 660 Z" fill="url(#gem)"/>
+  <g fill="none" stroke="#E9FFF9" stroke-opacity="0.75" stroke-width="5" stroke-linejoin="round">
+    <path d="M424 524 L600 524"/>
+    <path d="M468 462 L490 524 L512 660 L534 524 L556 462"/>
+    <path d="M490 524 L512 462 L534 524"/>
+  </g>
+  <path d="M424 524 L468 462 L556 462 L600 524 L512 660 Z" fill="none" stroke="#0E302B" stroke-opacity="0.6" stroke-width="4"/>
+  <!-- sparkle -->
+  <path d="M606 420 L613 441 L634 448 L613 455 L606 476 L599 455 L578 448 L599 441 Z" fill="#FFF3D6"/>
+  <!-- steps -->
+  <rect x="404" y="736" width="216" height="16" rx="8" fill="#D3A453" opacity="0.85"/>
+  <rect x="380" y="758" width="264" height="16" rx="8" fill="#B98A3E" opacity="0.85"/>
+  </g>
+</svg>

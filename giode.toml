@@ -1,0 +1,24 @@
+[app]
+name = "Reliquary"
+id = "app.reliquary.vault"
+version = "0.1.0"
+build = 1
+icon = "assets/icon.png"
+splash_color = "#110D15"
+splash_color_light = "#F3ECE1"
+package = "."
+platforms = ["android", "ios"]
+publisher = ""
+description = "A vault for files, photos, videos and notes, encrypted on the device and opened with biometrics."
+website = ""
+
+[android]
+min_sdk = 28
+icon_foreground = "assets/android-foreground.png"
+icon_background = "#160F1B"
+
+[ios]
+min_os = 15
+
+[ios.usage]
+faceid = "Reliquary uses Face ID to open your vault and to confirm before anything is shared."
