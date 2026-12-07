@@ -75,7 +75,7 @@ func (r *RestoreSheet) content() giode.Element {
 		giode.Text("What's in the backup is added alongside what's already here; nothing is replaced.",
 			styleBody.With(giode.Styles{Color: "theme.muted"})),
 		r.password,
-		giode.Text(fmt.Sprintf("Backups are .reliquary files, protected with a password of at least %d characters.", vault.MinPasswordLength), styleCaption),
+		giode.Text(fmt.Sprintf("Backups are the files named “Reliquary backup”, protected with a password of at least %d characters.", vault.MinPasswordLength), styleCaption),
 	)
 }
 

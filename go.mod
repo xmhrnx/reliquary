@@ -4,6 +4,7 @@ go 1.26.6
 
 require (
 	gioui.org v0.10.2
+	git.wow.st/gmp/jni v0.0.0-20210610011705-34026c7e22d0
 	github.com/xmhrnx/giode/v2 v2.0.6-alpha.1
 	golang.org/x/crypto v0.60.0
 	golang.org/x/image v0.48.0
@@ -13,7 +14,6 @@ require (
 	fyne.io/systray v1.12.2 // indirect
 	gioui.org/shader v1.0.9 // indirect
 	gioui.org/x v0.10.2 // indirect
-	git.wow.st/gmp/jni v0.0.0-20210610011705-34026c7e22d0 // indirect
 	github.com/go-text/typesetting v0.3.4 // indirect
 	github.com/godbus/dbus/v5 v5.1.0 // indirect
 	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef // indirect

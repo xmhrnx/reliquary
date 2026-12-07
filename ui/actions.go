@@ -15,6 +15,7 @@ import (
 	"github.com/xmhrnx/giode/v2/system/open"
 	"github.com/xmhrnx/giode/v2/system/share"
 	"github.com/xmhrnx/reliquary/internal/vault"
+	"github.com/xmhrnx/reliquary/ui/platform"
 )
 
 // maxPreviewSource is the largest image a grid preview is made from;
@@ -117,7 +118,7 @@ func (s *Shell) saveOut(name, label, done string, write func(io.Writer, vault.Pr
 	}
 	s.systemSheets.Add(1)
 	go func() {
-		w, err := files.Save(context.Background(), s.app, name)
+		w, err := files.Save(context.Background(), s.app, platform.SaveName(name))
 		s.app.Post(func() { s.systemSheets.Add(-1) })
 		if err != nil {
 			s.app.Post(func() { s.fail("Couldn't save: ", err) })
