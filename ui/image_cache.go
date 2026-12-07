@@ -22,6 +22,8 @@ type imageCache struct {
 	tick    uint64
 	// gen changes on clear, so loads started before a lock are dropped.
 	gen uint64
+	// loaded counts finished loads, for the tiles to redraw (version).
+	loaded uint64
 }
 
 type cachedImage struct {
@@ -64,6 +66,7 @@ func (c *imageCache) load(blob string, gen uint64) {
 	if c.gen == gen {
 		if e, ok := c.entries[blob]; ok {
 			e.img, e.failed, e.loading = img, err != nil, false
+			c.loaded++
 		}
 		c.evictLocked()
 	}
@@ -85,6 +88,14 @@ func (c *imageCache) evictLocked() {
 		}
 		delete(c.entries, oldest)
 	}
+}
+
+// version changes whenever a picture finished loading, so cached
+// drawings of tiles waiting for one are redrawn.
+func (c *imageCache) version() uint64 {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.loaded
 }
 
 // clear drops every decoded picture, as the app locks.

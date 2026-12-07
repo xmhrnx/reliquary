@@ -12,7 +12,7 @@ import (
 type ContainerScreen struct {
 	s      *Shell
 	id     string
-	scroll *giode.ScrollElement
+	list   *TileList
 	back   *giode.IconButtonElement
 	more   *giode.IconButtonElement
 	sort   *giode.IconButtonElement
@@ -22,12 +22,12 @@ type ContainerScreen struct {
 
 func newContainerScreen(s *Shell, id string) *ContainerScreen {
 	c := &ContainerScreen{s: s, id: id}
-	c.scroll = giode.Scroll(c.content, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, ThumbColor: "theme.border"}})
 	c.back = newRoundButton("back", "Back", s.pop)
 	c.more = newRoundButton("more", "Name, cover and delete", func() { s.containerActions.Open(id) })
 	c.sort = s.sorter.newButton()
 	c.search = newSearchBar("Search in here")
 	c.fab = newFab("plus", "Add", func() { s.adder.Open(id) })
+	c.list = newTileList(s, pagePad-4, func() listDeps { return currentDeps(s, c.search) }, c.rows)
 	return c
 }
 
@@ -56,38 +56,44 @@ func (c *ContainerScreen) View() giode.Element {
 		giode.Stack(giode.Styles{Width: -1, Height: -1},
 			topBar(c.back, eyebrow, vault.DisplayName(self), c.more),
 			searchToolbar(pagePad-4, c.search, c.sort),
-			giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, c.scroll),
+			pageBanner(c.s.progress, pagePad-4),
+			giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, c.list.View()),
 		),
 		c.fab.View(),
 	)
 }
 
-func (c *ContainerScreen) content() giode.Element {
-	kids := []giode.Element{importBanner(c.s.progress)}
+// rows are the folders and items the container holds, or what a search
+// found.
+func (c *ContainerScreen) rows(width int) []tileRow {
+	var rows []tileRow
 	if q := c.search.Query(); q != "" {
-		kids = append(kids, searchResults(c.s, c.s.vault.Search(c.id, q))...)
+		rows = searchResults(c.s, c.s.vault.Search(c.id, q), width)
 	} else {
-		kids = append(kids, c.contents()...)
+		rows = c.contents(width)
 	}
-	kids = append(kids, giode.Box(giode.Styles{Height: 110}))
-	return giode.Stack(giode.Styles{Width: -1, MaxWidth: maxContent, Padding: giode.Inset{Left: pagePad - 4, Right: pagePad - 4}}, kids...)
+	return append(rows, bottomSpace())
 }
 
 // contents lists the folders and items the container holds.
-func (c *ContainerScreen) contents() []giode.Element {
+func (c *ContainerScreen) contents(width int) []tileRow {
 	folders := c.s.vault.Folders(c.id)
 	items := c.s.vault.Items(c.id)
 	if len(folders) == 0 && len(items) == 0 {
-		return []giode.Element{emptyState("folder-plus", "Nothing here yet", "Tap Add to make a folder, or keep photos, videos, files and notes here.")}
+		return []tileRow{elementRow("empty", func() giode.Element {
+			return emptyState("folder-plus", "Nothing here yet", "Tap Add to make a folder, or keep photos, videos, files and notes here.")
+		})}
 	}
-	var kids []giode.Element
+	var rows []tileRow
 	if len(folders) > 0 {
-		kids = append(kids, sectionLabel("Folders"), folderGrid(c.s, folders))
+		rows = append(rows, elementRow("folders-label", func() giode.Element { return sectionLabel("Folders") }))
+		rows = append(rows, folderRows(c.s, folders, width)...)
 	}
 	if len(items) > 0 {
-		kids = append(kids, sectionLabel("Files"), itemGrid(c.s, items))
+		rows = append(rows, elementRow("items-label", func() giode.Element { return sectionLabel("Files") }))
+		rows = append(rows, itemRows(c.s, items, width)...)
 	}
-	return kids
+	return rows
 }
 
 // Close does nothing: the screen holds no resources.

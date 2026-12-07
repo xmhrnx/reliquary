@@ -11,7 +11,7 @@ import (
 // HomeScreen lists the groups.
 type HomeScreen struct {
 	s        *Shell
-	scroll   *giode.ScrollElement
+	list     *TileList
 	settings *giode.IconButtonElement
 	sort     *giode.IconButtonElement
 	search   *SearchBar
@@ -20,11 +20,11 @@ type HomeScreen struct {
 
 func newHomeScreen(s *Shell) *HomeScreen {
 	h := &HomeScreen{s: s}
-	h.scroll = giode.Scroll(h.content, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, ThumbColor: "theme.border"}})
 	h.settings = newRoundButton("sliders", "Settings", s.openSettings)
 	h.sort = s.sorter.newButton()
 	h.search = newSearchBar("Search everything")
 	h.fab = newFab("plus", "New group", s.editor.NewGroup)
+	h.list = newTileList(s, pagePad, func() listDeps { return currentDeps(s, h.search) }, h.rows)
 	return h
 }
 
@@ -39,32 +39,33 @@ func (h *HomeScreen) View() giode.Element {
 				h.settings,
 			),
 			searchToolbar(pagePad, h.search, h.sort),
-			giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, h.scroll),
+			pageBanner(h.s.progress, pagePad),
+			giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, h.list.View()),
 		),
 		h.fab.View(),
 	)
 }
 
-func (h *HomeScreen) content() giode.Element {
-	groups := h.s.vault.Groups()
-	kids := []giode.Element{importBanner(h.s.progress)}
+// rows are the groups, or what a search found.
+func (h *HomeScreen) rows(width int) []tileRow {
+	var rows []tileRow
 	if q := h.search.Query(); q != "" {
-		kids = append(kids, searchResults(h.s, h.s.vault.Search("", q))...)
-	} else if len(groups) == 0 {
-		kids = append(kids, emptyState("layers", "No groups yet", "A group holds photos, videos, documents and notes, in folders if you like."))
+		rows = searchResults(h.s, h.s.vault.Search("", q), width)
+	} else if groups := h.s.vault.Groups(); len(groups) == 0 {
+		rows = []tileRow{elementRow("empty", func() giode.Element {
+			return emptyState("layers", "No groups yet", "A group holds photos, videos, documents and notes, in folders if you like.")
+		})}
 	} else {
-		summary := fmt.Sprintf("%s · %s", plural(len(groups), "group", "groups"), plural(len(h.s.vault.AllItems()), "thing kept", "things kept"))
-		kids = append(kids, giode.Box(giode.Styles{Padding: giode.Inset{Bottom: 14}},
-			giode.Text(summary, styleCaption.With(giode.Styles{FontSize: 13.5}))))
+		summary := fmt.Sprintf("%s · %s", plural(len(groups), "group", "groups"), plural(h.s.vault.ItemCount(), "thing kept", "things kept"))
+		rows = append(rows, elementRow("summary", func() giode.Element {
+			return giode.Box(giode.Styles{Padding: giode.Inset{Bottom: 14}}, giode.Text(summary, styleCaption.With(giode.Styles{FontSize: 13.5})))
+		}))
 		vault.SortGroups(groups, h.s.sorter.Order())
-		cards := make([]giode.Element, len(groups))
-		for i, g := range groups {
-			cards[i] = groupCard(h.s, g)
-		}
-		kids = append(kids, giode.Grid(giode.Styles{Width: -1, GridColumns: "repeat(auto-fill, minmax(150, 1fr))", Gap: 12}, cards...))
+		rows = append(rows, gridRows("groups", len(groups), width, 150, 12,
+			func(i int) any { return groups[i].ID },
+			func(i int) giode.Element { return groupCard(h.s, groups[i]) })...)
 	}
-	kids = append(kids, giode.Box(giode.Styles{Height: 110}))
-	return giode.Stack(giode.Styles{Width: -1, MaxWidth: maxContent, Padding: giode.Inset{Left: pagePad, Right: pagePad, Top: 2}}, kids...)
+	return append(rows, bottomSpace())
 }
 
 // Close does nothing: the home screen lives as long as the app.

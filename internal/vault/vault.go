@@ -40,6 +40,11 @@ type Vault struct {
 	sec Security
 	// secSaved is whether security settings were ever saved.
 	secSaved bool
+	// rev counts changes to idx; lk is built from it on demand, under
+	// lkMu since readers build it holding only the read lock.
+	rev  uint64
+	lkMu sync.Mutex
+	lk   *lookup
 }
 
 // Exists reports whether dir holds a vault.
@@ -81,6 +86,7 @@ func (v *Vault) load() error {
 		if err := json.Unmarshal(plain, &v.idx); err != nil {
 			return fmt.Errorf("vault: reading index: %w", err)
 		}
+		v.rev++
 	}
 	data, err = os.ReadFile(filepath.Join(v.dir, securityFile))
 	if errors.Is(err, os.ErrNotExist) {
@@ -105,7 +111,12 @@ func (v *Vault) load() error {
 
 // saveLocked writes the index; v.mu must be held for writing (or the
 // vault not yet shared).
+//
+// Every change to idx is followed by saveLocked, and a failed save's
+// rollback happens under the same lock, so bumping rev here covers
+// both.
 func (v *Vault) saveLocked() error {
+	v.rev++
 	plain, err := json.Marshal(v.idx)
 	if err != nil {
 		return err
@@ -172,15 +183,12 @@ func (v *Vault) Container(id string) (Container, bool) {
 }
 
 func (v *Vault) containerLocked(id string) (Container, bool) {
-	for _, g := range v.idx.Groups {
-		if g.ID == id {
-			return Container{ID: g.ID, Name: g.Name, Cover: g.Cover, Seal: g.Seal, IsGroup: true}, true
-		}
+	lk := v.lookupLocked()
+	if g, ok := lk.groups[id]; ok {
+		return Container{ID: g.ID, Name: g.Name, Cover: g.Cover, Seal: g.Seal, IsGroup: true}, true
 	}
-	for _, f := range v.idx.Folders {
-		if f.ID == id {
-			return Container{ID: f.ID, Name: f.Name, Cover: f.Cover, Parent: f.Parent, Seal: v.sealOfLocked(f.Parent)}, true
-		}
+	if f, ok := lk.folders[id]; ok {
+		return Container{ID: f.ID, Name: f.Name, Cover: f.Cover, Parent: f.Parent, Seal: v.sealOfLocked(f.Parent)}, true
 	}
 	return Container{}, false
 }
@@ -188,20 +196,16 @@ func (v *Vault) containerLocked(id string) (Container, bool) {
 // sealOfLocked is the seal of the group a container is in, so folders
 // share their group's color.
 func (v *Vault) sealOfLocked(id string) int {
+	lk := v.lookupLocked()
 	for i := 0; i < 64 && id != ""; i++ {
-		for _, g := range v.idx.Groups {
-			if g.ID == id {
-				return g.Seal
-			}
+		if g, ok := lk.groups[id]; ok {
+			return g.Seal
 		}
-		parent := ""
-		for _, f := range v.idx.Folders {
-			if f.ID == id {
-				parent = f.Parent
-				break
-			}
+		f, ok := lk.folders[id]
+		if !ok {
+			break
 		}
-		id = parent
+		id = f.Parent
 	}
 	return 0
 }
@@ -226,11 +230,10 @@ func (v *Vault) Path(id string) []Container {
 func (v *Vault) Folders(parent string) []Folder {
 	v.mu.RLock()
 	defer v.mu.RUnlock()
-	var out []Folder
-	for _, f := range v.idx.Folders {
-		if f.Parent == parent {
-			out = append(out, *f)
-		}
+	children := v.lookupLocked().childFolders[parent]
+	out := make([]Folder, len(children))
+	for i, f := range children {
+		out[i] = *f
 	}
 	sort.SliceStable(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
 	return out
@@ -240,11 +243,10 @@ func (v *Vault) Folders(parent string) []Folder {
 func (v *Vault) Items(parent string) []Item {
 	v.mu.RLock()
 	defer v.mu.RUnlock()
-	var out []Item
-	for _, it := range v.idx.Items {
-		if it.Parent == parent {
-			out = append(out, *it)
-		}
+	children := v.lookupLocked().childItems[parent]
+	out := make([]Item, len(children))
+	for i, it := range children {
+		out[i] = *it
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Created.After(out[j].Created) })
 	return out
@@ -261,30 +263,15 @@ func (v *Vault) Item(id string) (Item, bool) {
 }
 
 func (v *Vault) itemLocked(id string) *Item {
-	for _, it := range v.idx.Items {
-		if it.ID == id {
-			return it
-		}
-	}
-	return nil
+	return v.lookupLocked().items[id]
 }
 
 // CountsOf returns what a container holds directly.
 func (v *Vault) CountsOf(id string) Counts {
 	v.mu.RLock()
 	defer v.mu.RUnlock()
-	var c Counts
-	for _, f := range v.idx.Folders {
-		if f.Parent == id {
-			c.Folders++
-		}
-	}
-	for _, it := range v.idx.Items {
-		if it.Parent == id {
-			c.Items++
-		}
-	}
-	return c
+	lk := v.lookupLocked()
+	return Counts{Folders: len(lk.childFolders[id]), Items: len(lk.childItems[id])}
 }
 
 // Located is an item with the names of the containers it's in.
